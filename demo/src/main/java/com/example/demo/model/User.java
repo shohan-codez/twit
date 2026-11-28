@@ -1,23 +1,29 @@
 package com.example.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "users")
 @Getter
 @Setter
+@NoArgsConstructor
 public class User {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String fullName;
-    private String password;
+
+    @Column(nullable = false, unique = true)
     private String username;
-    private String email;
 
-    public User(Long id, String fullName,String username, String email,String password) {
-        this.id = id;
-        this.fullName = fullName;
-        this.email = email;
-        this.username = username;
-        this.password = password;
-    }
-
-
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private List<Tweet> tweets = new ArrayList<>();
 }

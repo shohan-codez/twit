@@ -1,29 +1,31 @@
 package com.example.demo.model;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
-import java.time.chrono.ChronoLocalDate;
 
+@Entity
+@Table(name = "tweets")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Tweet {
-    @Getter
-    @Setter
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Getter
-    @Setter
-    private Long userId;
-    @Getter
-    @Setter
+
+    @Column(nullable = false, length = 280)
     private String content;
-    @Getter
-    @Setter
-    private LocalDateTime createdAt;
 
-    public Tweet(Long id , Long userId , String content, LocalDateTime createdAt){
-        this.id = id;
-        this.userId = userId;
-        this.content = content;
-        this.createdAt = createdAt;
-    }
+    private LocalDateTime createdAt = LocalDateTime.now();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+    private User user;
 }

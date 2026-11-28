@@ -1,39 +1,47 @@
 package com.example.demo.controller;
 
 import com.example.demo.model.Tweet;
-import com.example.demo.model.User;
+import com.example.demo.service.TweetService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.ArrayList;
 
 @RestController
-@RequestMapping("/user/{userID}/tweet")
+@RequestMapping("/api")
 public class TweetController {
-    private List<Tweet> tweets = new ArrayList<>();
 
-    @PostMapping
-    public Tweet addTweet(@RequestBody Tweet tweet) {
-        tweets.add(tweet);
-        return tweet;
+    private final TweetService tweetService;
+
+    public TweetController(TweetService tweetService) {
+        this.tweetService = tweetService;
     }
 
-    @GetMapping
-    public List<Tweet> getTweets() {
-        return tweets;
+    @PostMapping("/users/{userId}/tweets")
+    public ResponseEntity<Tweet> createTweet(@PathVariable Long userId, @RequestBody Tweet tweet) {
+        Tweet created = tweetService.createTweet(userId, tweet);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @GetMapping("/{id}")
-    public Tweet getTweets(@PathVariable Long id) {
-        return tweets.stream()
-                .filter(s -> s.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+    @GetMapping("/tweets")
+    public List<Tweet> getAllTweets() {
+        return tweetService.getAllTweets();
     }
 
-    @DeleteMapping("/{id}")
-    public String deleteUser(@PathVariable Long id) {
-        tweets.removeIf(s -> s.getId().equals(id));
-        return "User deleted!";
+    @GetMapping("/tweets/{tweetId}")
+    public Tweet getTweetById(@PathVariable Long tweetId) {
+        return tweetService.getTweetById(tweetId);
+    }
+
+    @GetMapping("/users/{userId}/tweets")
+    public List<Tweet> getTweetsByUser(@PathVariable Long userId) {
+        return tweetService.getTweetsByUser(userId);
+    }
+
+    @DeleteMapping("/tweets/{tweetId}")
+    public ResponseEntity<Void> deleteTweet(@PathVariable Long tweetId) {
+        tweetService.deleteTweet(tweetId);
+        return ResponseEntity.noContent().build();
     }
 }
